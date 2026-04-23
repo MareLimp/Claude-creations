@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Subscription Recruitment Positioning Map</title>
+<style>
+  :root {
+    --navy: #0D2A39;
+    --navy-deep: #143D51;
+    --cyan: #22BAE3;
+    --subtitle: #216C93;
+    --beige: #C0B5A2;
+    --beige-bg: #E6E1DA;
+    --light-blue: #D1E0EB;
+    --teal: #3B818A;
+    --dark-grey: #42555F;
+    --white: #FFFFFF;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--beige-bg);
+    color: var(--navy);
+    padding: 0;
+    margin: 0;
+    line-height: 1.5;
+  }
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 8px;
+  }
+  h1 {
+    font-size: 24px;
+    font-weight: 400;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--navy);
+    margin-bottom: 4px;
+  }
+  .subtitle {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--subtitle);
+    margin-bottom: 10px;
+  }
+  .map-wrapper {
+    background: var(--white);
+    border-radius: 8px;
+    padding: 4px 8px;
+    box-shadow: 0 2px 8px rgba(13, 42, 57, 0.06);
+    margin-bottom: 10px;
+  }
+  svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .bubble {
+    cursor: pointer;
+    transition: transform 0.15s, filter 0.15s;
+    transform-origin: center;
+    transform-box: fill-box;
+  }
+  .bubble:hover {
+    filter: brightness(1.1);
+  }
+  .bubble:hover + .bubble-label {
+    font-weight: 700;
+  }
+  .tooltip {
+    position: absolute;
+    background: var(--navy);
+    color: var(--white);
+    padding: 14px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.5;
+    max-width: 280px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s;
+    z-index: 10;
+    box-shadow: 0 6px 20px rgba(13, 42, 57, 0.2);
+  }
+  .tooltip.visible { opacity: 1; }
+  .tooltip .t-name {
+    font-weight: 700;
+    color: var(--cyan);
+    font-size: 14px;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .tooltip .t-row {
+    margin: 4px 0;
+  }
+  .tooltip .t-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    color: var(--light-blue);
+    letter-spacing: 0.5px;
+  }
+  .insights {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 16px;
+  }
+  .insight-card {
+    background: var(--white);
+    border-radius: 10px;
+    padding: 20px;
+    border-left: 4px solid var(--cyan);
+  }
+  .insight-card.dark {
+    background: var(--navy);
+    color: var(--white);
+    border-left: 4px solid var(--cyan);
+  }
+  .insight-card h3 {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--subtitle);
+    margin-bottom: 10px;
+    font-weight: 600;
+  }
+  .insight-card.dark h3 { color: var(--cyan); }
+  .insight-card p {
+    font-size: 14px;
+    color: var(--dark-grey);
+  }
+  .insight-card.dark p { color: var(--light-blue); }
+  .insight-card strong { color: var(--navy); font-weight: 600; }
+  .insight-card.dark strong { color: var(--white); font-weight: 600; }
+  .legend-line {
+    font-size: 12px;
+    fill: var(--dark-grey);
+  }
+  .axis-label {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    fill: var(--navy);
+  }
+  .axis-tick {
+    font-size: 11px;
+    fill: var(--dark-grey);
+    letter-spacing: 0.3px;
+  }
+  .range-bar {
+    opacity: 0.25;
+  }
+  .map-note {
+    font-size: 11px;
+    color: var(--dark-grey);
+    margin-top: 12px;
+    font-style: italic;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Subscription Recruitment Providers - Positioning</h1>
+  <div class="subtitle">Europe &amp; Adjacent / Data as of April 2026</div>
+
+  <div class="map-wrapper" style="position: relative;">
+    <svg viewBox="40 0 920 390" preserveAspectRatio="xMidYMid meet">
+      <!-- Map area background -->
+      <rect x="80" y="30" width="880" height="310" fill="#FAFAFA" rx="4"/>
+
+      <!-- Grid lines (subtle) -->
+      <g stroke="#E5E5E5" stroke-width="1">
+        <line x1="80" y1="115" x2="960" y2="115"/>
+        <line x1="80" y1="200" x2="960" y2="200"/>
+        <line x1="80" y1="285" x2="960" y2="285"/>
+        <line x1="256" y1="30" x2="256" y2="340"/>
+        <line x1="432" y1="30" x2="432" y2="340"/>
+        <line x1="608" y1="30" x2="608" y2="340"/>
+        <line x1="784" y1="30" x2="784" y2="340"/>
+      </g>
+
+      <!-- Y-axis -->
+      <line x1="80" y1="30" x2="80" y2="340" stroke="#42555F" stroke-width="1.5"/>
+      <polygon points="75,30 85,30 80,18" fill="#42555F"/>
+      <!-- X-axis -->
+      <line x1="80" y1="340" x2="960" y2="340" stroke="#42555F" stroke-width="1.5"/>
+      <polygon points="960,335 960,345 972,340" fill="#42555F"/>
+
+      <!-- Axis labels -->
+      <text x="80" y="12" class="axis-label" text-anchor="start">Service depth</text>
+      <text x="960" y="382" class="axis-label" text-anchor="end">Price per hire (EUR)</text>
+
+      <!-- Y-axis ticks -->
+      <text x="72" y="320" class="axis-tick" text-anchor="end">Light</text>
+      <text x="72" y="235" class="axis-tick" text-anchor="end">Mid</text>
+      <text x="72" y="150" class="axis-tick" text-anchor="end">Deep</text>
+      <text x="75" y="65" class="axis-tick" text-anchor="end">Full TA</text>
+
+      <!-- X-axis ticks -->
+      <text x="80" y="358" class="axis-tick" text-anchor="middle">€0</text>
+      <text x="256" y="358" class="axis-tick" text-anchor="middle">€2k</text>
+      <text x="432" y="358" class="axis-tick" text-anchor="middle">€4k</text>
+      <text x="608" y="358" class="axis-tick" text-anchor="middle">€6k</text>
+      <text x="784" y="358" class="axis-tick" text-anchor="middle">€8k</text>
+      <text x="957" y="358" class="axis-tick" text-anchor="middle">€10k+</text>
+
+      <!-- Price range bars (horizontal opacity bars) -->
+      <!-- Kamro: €350-920 at y=302 (light depth) -->
+      <rect x="110" y="294" width="50" height="14" fill="#C0B5A2" class="range-bar" rx="7"/>
+      <!-- Rekruitec: €830-4050 at y=200 (mid-deep) -->
+      <rect x="153" y="193" width="203" height="14" fill="#C0B5A2" class="range-bar" rx="7"/>
+      <!-- Owlie: €4000-9250 at y=155 (deep) -->
+      <rect x="432" y="148" width="462" height="14" fill="#C0B5A2" class="range-bar" rx="7"/>
+      <!-- TalentBee: €3000-10000 at y=65 (full TA) -->
+      <rect x="344" y="58" width="528" height="14" fill="#C0B5A2" class="range-bar" rx="7"/>
+
+      <!-- Bubbles at primary tier position -->
+      <!-- Kamro (£795 ~€920, light depth) -->
+      <circle class="bubble" cx="140" cy="302" r="20" fill="#C0B5A2"
+              data-name="Kamro"
+              data-geo="UK only"
+              data-focus="SME, industry-agnostic"
+              data-scope="Sourcing, screening, ATS, ongoing recruiter support"
+              data-price="€350 - €920 per hire"
+              data-note="Flat fee or £1,495/month unlimited subscription."/>
+      <text x="170" y="298" class="bubble-label" font-size="13" font-weight="600" fill="#0D2A39">Kamro</text>
+      <text x="170" y="312" font-size="10" fill="#42555F">UK / Subscription</text>
+
+      <!-- Rekruitec (Growth tier ~€2,945, mid-deep depth) -->
+      <circle class="bubble" cx="339" cy="200" r="22" fill="#F9A826"
+              data-name="Rekruitec"
+              data-geo="MENA primary - NOT Continental Europe"
+              data-focus="Industry-agnostic, tech focus"
+              data-scope="Dedicated recruiter, sourcing, end-to-end hiring, credit system"
+              data-price="€830 - €4,050 per hire (5 tiers)"
+              data-note="Self-described 'MENA's first subscription recruitment'. Structurally similar to Flex but wrong geography."/>
+      <text x="370" y="196" class="bubble-label" font-size="13" font-weight="600" fill="#0D2A39">Rekruitec</text>
+      <text x="370" y="210" font-size="10" fill="#42555F" font-style="italic">MENA (not EU)</text>
+
+      <!-- Owlie (Accelerator ~€4,000, deep) -->
+      <circle class="bubble" cx="432" cy="155" r="24" fill="#22BAE3"
+              data-name="Owlie"
+              data-geo="Benelux primary + Germany + Scandinavia"
+              data-focus="SaaS only - Sales, Marketing, CS, Product, Engineering"
+              data-scope="Headhunting, sourcing, job posting, intake, dedicated consultant"
+              data-price="€4,000 - €9,250 per hire (3 tiers)"
+              data-note="600+ clients. Most direct Benelux competitor. SaaS-specialized."/>
+      <text x="465" y="151" class="bubble-label" font-size="13" font-weight="600" fill="#0D2A39">Owlie</text>
+      <text x="465" y="165" font-size="10" fill="#42555F">Benelux / SaaS only</text>
+
+      <!-- TalentBee (~€5000, full TA) -->
+      <circle class="bubble" cx="520" cy="65" r="25" fill="#22BAE3"
+              data-name="TalentBee"
+              data-geo="Nordics primary, EU for SaaS clients"
+              data-focus="SaaS/tech only - 9 employees"
+              data-scope="Full TA partnership: strategy, sourcing, interviews, references, offers, employer branding"
+              data-price="€3,000 - €10,000+ per hire (tailored retainer)"
+              data-note="€3,500 - €20,000 / month. Consultative sale, not productized."/>
+      <text x="555" y="61" class="bubble-label" font-size="13" font-weight="600" fill="#0D2A39">TalentBee</text>
+      <text x="555" y="75" font-size="10" fill="#42555F">Nordics / SaaS only</text>
+
+      <!-- Dashed band highlighting the mid-price + mid-deep service area -->
+      <rect x="256" y="130" width="352" height="95" fill="none" stroke="#22BAE3" stroke-width="2" stroke-dasharray="6,4" rx="8"/>
+      <text x="432" y="114" font-size="11" font-weight="700" fill="#216C93" text-anchor="middle" letter-spacing="1">MID PRICE + MID-DEEP SERVICE DEPTH</text>
+      <text x="432" y="126" font-size="10" fill="#3B818A" text-anchor="middle" font-style="italic">Occupied only by Rekruitec (MENA) and Owlie (SaaS only)</text>
+    </svg>
+    <div class="tooltip" id="tooltip"></div>
+  </div>
+
+  <div class="insights">
+    <div class="insight-card">
+      <h3>The price / depth gap is smaller than it first looked</h3>
+      <p>On pure axes, the market is mostly covered. <strong>Kamro</strong> owns low-cost UK subscription at mid depth. <strong>Owlie</strong> and <strong>TalentBee</strong> occupy high-cost, deep service in SaaS verticals. <strong>Rekruitec</strong> sits in the mid-price, mid-to-deep zone - structurally closest to Flex.</p>
+    </div>
+    <div class="insight-card dark">
+      <h3>The real gap is geography and vertical</h3>
+      <p>No provider offers a <strong>productized subscription</strong> that is <strong>multi-country, industry-agnostic</strong>, and operates across <strong>Continental Europe</strong>. TalentBee and Owlie are SaaS-only. Kamro is UK-only. Rekruitec is MENA-only.</p>
+    </div>
+    <div class="insight-card">
+      <h3>Where does Serendi fit?</h3>
+      <p>Serendi's existing assets - <strong>18 languages, 27 EU countries, industry-agnostic delivery</strong> - address gaps these players cannot close. The question for Flex is not whether the axes are empty but whether Serendi's footprint can defend an industry-agnostic Continental European subscription.</p>
+    </div>
+    <div class="insight-card">
+      <h3>Honest risk</h3>
+      <p><strong>Owlie already touches Germany and Scandinavia.</strong> <strong>Rekruitec could enter EU.</strong> The gap is real today but not permanent. Speed to launch and brand credibility in the target geographies are the defensive moats, not the pricing model itself.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  const tooltip = document.getElementById('tooltip');
+  const bubbles = document.querySelectorAll('.bubble');
+
+  bubbles.forEach(b => {
+    b.addEventListener('mouseenter', (e) => {
+      const d = e.target.dataset;
+      tooltip.innerHTML = `
+        <div class="t-name">${d.name}</div>
+        <div class="t-row"><div class="t-label">Geography</div>${d.geo}</div>
+        <div class="t-row"><div class="t-label">Focus</div>${d.focus}</div>
+        <div class="t-row"><div class="t-label">Service scope</div>${d.scope}</div>
+        <div class="t-row"><div class="t-label">Price per hire</div>${d.price}</div>
+        <div class="t-row" style="margin-top:8px; font-style: italic; opacity: 0.85;">${d.note}</div>
+      `;
+      tooltip.classList.add('visible');
+    });
+    b.addEventListener('mousemove', (e) => {
+      const rect = document.querySelector('.map-wrapper').getBoundingClientRect();
+      let x = e.clientX - rect.left + 14;
+      let y = e.clientY - rect.top + 14;
+      const tRect = tooltip.getBoundingClientRect();
+      if (x + tRect.width > rect.width) x = e.clientX - rect.left - tRect.width - 14;
+      tooltip.style.left = x + 'px';
+      tooltip.style.top = y + 'px';
+    });
+    b.addEventListener('mouseleave', () => {
+      tooltip.classList.remove('visible');
+    });
+  });
+</script>
+</body>
+</html>
